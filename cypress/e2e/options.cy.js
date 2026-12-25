@@ -686,4 +686,38 @@ describe('WaveSurfer options tests', () => {
       })
     })
   })
+
+  const layouts = {
+    'flex row':
+      '<div style="display: flex"><div style="width: 100px"></div><div class="box" style="flex: 1"></div></div>',
+    'nested flex row':
+      '<div style="display: flex"><div style="flex: 1; display: flex"><div class="box" style="flex: 1"></div></div></div>',
+    'grid column':
+      '<div style="display: grid; grid-template-columns: 100px 1fr"><div></div><div class="box"></div></div>',
+  }
+  Object.entries(layouts).forEach(([name, html]) => {
+    it(`should not stretch a ${name} when scrollable`, () => {
+      cy.window().then((win) => {
+        const parent = win.document.querySelector(id)
+        parent.innerHTML = html
+        const container = parent.querySelector('.box')
+        const width = container.clientWidth
+
+        let resizes = 0
+        const wavesurfer = win.WaveSurfer.create({
+          container,
+          url: '../../examples/audio/demo.wav',
+          minPxPerSec: 400,
+        })
+        wavesurfer.on('resize', () => resizes++)
+
+        wrapReady(wavesurfer)
+        cy.wait(500).then(() => {
+          expect(container.clientWidth).to.equal(width)
+          expect(wavesurfer.getWrapper().clientWidth).to.be.greaterThan(width)
+          expect(resizes).to.be.lessThan(2)
+        })
+      })
+    })
+  })
 })

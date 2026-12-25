@@ -317,6 +317,10 @@ class Renderer {
         :host {
           user-select: none;
           min-width: 1px;
+          /* Don't let a scrollable waveform stretch a flex item, grid column or table cell around it. */
+          display: grid;
+          grid-template-columns: minmax(0, 1fr);
+          align-content: start;
         }
         :host audio {
           display: block;
